@@ -52,10 +52,10 @@ def card(title, subtitle, text, terms=None):
         n = terms_hit(terms, text)
         c = GREEN if n == len(terms) else RED
         mark = "✓" if n == len(terms) else "✗"
-        score = (f"<div style='margin-top:18px;font-size:22px;font-weight:700;color:{c}'>"
+        score = (f"<div style='margin-top:18px;font-size:22px;font-weight:500;color:{c}'>"
                  f"{mark} {n} of {len(terms)} terms right</div>")
     return (f"<div style='border:2px solid #e5e7eb;border-radius:16px;padding:22px;min-height:190px'>"
-            f"<div style='font-size:18px;font-weight:700'>{title}</div>"
+            f"<div style='font-size:18px;font-weight:500'>{title}</div>"
             f"<div style='font-size:14px;opacity:.6;margin-bottom:14px'>{subtitle}</div>"
             f"<div style='font-size:24px;line-height:1.5'>{body}</div>{score}</div>")
 
@@ -86,12 +86,17 @@ def from_mic(audio):
             card(*BEFORE, base(a)), card(*AFTER, ft(a)))
 
 
-CSS = ".pick button {font-size:17px !important; min-height:64px !important; white-space:normal !important}"
+# Runpod brand type: ABC Diatype is licensed and not available as a web font here, so use the
+# brand.json fallback stack (Inter, Helvetica, Arial). Only Medium (500) and Regular (400) are approved.
+FONT = [gr.themes.GoogleFont("Inter"), "Helvetica", "Arial", "sans-serif"]
+CSS = (".pick button {font-size:17px !important; min-height:64px !important; white-space:normal !important;"
+       " font-weight:400 !important}"
+       " b, strong, h1, h2, h3, h4, label, button {font-weight:500 !important}")
 
 with gr.Blocks(title="Same audio. Two models.") as demo:
     gr.HTML(
         "<div style='text-align:center;margin:10px 0 4px'>"
-        "<div style='font-size:40px;font-weight:800'>Same audio. Two models.</div>"
+        "<div style='font-size:40px;font-weight:500'>Same audio. Two models.</div>"
         "<div style='font-size:20px;opacity:.8;margin-top:6px'>Which one spells the GPU jargon right?</div>"
         f"<div style='font-size:20px;margin-top:14px'>Jargon spelled right: "
         f"<b>{m['base']['term_accuracy']:.0%}</b> → <b style='color:{GREEN}'>{m['finetuned']['term_accuracy']:.0%}</b>"
@@ -126,4 +131,5 @@ with gr.Blocks(title="Same audio. Two models.") as demo:
     go.click(from_mic, mic, [said, out_before, out_after])
 
 demo.launch(server_name="0.0.0.0", server_port=7860, allowed_paths=[DATA], css=CSS,
-            theme=gr.themes.Soft(primary_hue="violet"))
+            theme=gr.themes.Soft(primary_hue="violet", font=FONT,
+                                  font_mono=[gr.themes.GoogleFont("JetBrains Mono"), "monospace"]))
