@@ -22,6 +22,8 @@ TERM_RE = re.compile("|".join(re.escape(t) for t in ALL_TERMS), re.IGNORECASE)
 
 
 def highlight(text):
+    if not text.strip():
+        return "<div style='opacity:.6'><em>(empty transcript)</em></div>"
     out, last = [], 0
     for mt in TERM_RE.finditer(text):
         out.append(html.escape(text[last:mt.start()]))
