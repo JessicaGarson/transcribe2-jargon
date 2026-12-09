@@ -1,0 +1,14 @@
+{
+  "kind": "event-graphic",
+  "layout": "counter",
+  "theme": "midnight",
+  "meta": {
+    "show": "DevRel demos",
+    "piece": "Counter front",
+    "date": "December 2026",
+    "owner": "DevRel"
+  },
+  "proof": [],
+  "line": "Fine-tune speech models on Runpod",
+  "url": "runpod.io"
+}

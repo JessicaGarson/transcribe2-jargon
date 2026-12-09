@@ -1,0 +1,19 @@
+event_gate: transcribe2-counter.pdf
+  PASS  manifest  transcribe2-counter.pdf.manifest.json, build 1.0.0, 4 elements
+  PASS  spec      DevRel demo counter front (draft, Freeman counter preset) (BRA-103 (Freeman, WeAreDevelopers NA)): 38.125 x 35.75 in, bleed 0, safe 1, 0 keepout(s)
+  WARN  spec      DevRel demo counter front (draft, Freeman counter preset): not confirmed against this show's vendor template (confirmed_against is empty); check sizes, bleed, safe and keepouts before sending
+  PASS  page      trim 38.125 x 35.75 in, bleed 0 in, MediaBox 38.125 x 35.75 in
+  PASS  outlines  no font resources or text operators; all type is outlined
+  PASS  geometry  3 element(s) inside the safe area, clear of 0 keepout(s) and the logo clear space
+  PASS  type      2 text element(s) at or above their viewing-distance floors
+  PASS  colors    #000010, #FFFFFF, all in brand.json (cache:https://brand.runpod.io/brand.json)
+  PASS  logo      Runpod-logo-white-wordmark.svg
+  PASS  images    0 raster image(s); artwork is all vector
+  PASS  contrast  2 text element(s) at or above 4.5:1
+  PASS  claims    no ARR or run-rate, no retired names
+  WARN  claims    messaging.json: messaging.json not checked (launch-kit not found; set LAUNCH_KIT_PATH)
+  PASS  proof     0 proof entries checked against the Library rules
+  PASS  copy      no hard AI tells (/Users/jessica/.claude/plugins/synced/acab1673-33fd-4e91-8958-155a10bdb69c_b09041ff-f233-4c39-9888-5c547532f2de/marketing/skills/anti-ai-slop/scripts/detect_slop.py)
+  PASS  print     vector PDF at 100% of finished size
+  WARN  print     color: RGB output: brand.json defines no CMYK values; vendor will convert
+RESULT: PASS (0 failures, 3 warnings)

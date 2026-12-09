@@ -1,0 +1,149 @@
+{
+  "builder": "build_event_graphic.py",
+  "spec_source": "counter-spec.json",
+  "spec_sha256": "c3874312866e30e93157d566b326a7a5723d6389714c3144115c7f9d3342bfe8",
+  "source": "counter-content.json",
+  "source_sha256": "2617a90bddfd6e29d178dee0eae471910387a00e18f8545e50ff649fcbef6f6e",
+  "spec": {
+    "name": "DevRel demo counter front (draft, Freeman counter preset)",
+    "piece": "counter",
+    "units": "in",
+    "finished": {
+      "width": 38.125,
+      "height": 35.75
+    },
+    "bleed": 0,
+    "safe_inset": 1,
+    "min_dpi": 100,
+    "keepouts": [],
+    "source": "BRA-103 (Freeman, WeAreDevelopers NA)",
+    "vendor": "Freeman",
+    "color_mode": "CMYK preferred",
+    "file_format": "PDF",
+    "notes": "DevRel demo table piece for the Transcribe 2 jargon fine-tune demo. No show or vendor yet: dimensions are the Freeman counter preset (BRA-103) and are NOT confirmed. Confirm against the real vendor template and set confirmed_against before printing.",
+    "confirmed_against": null
+  },
+  "units": "in",
+  "coordinates": "trim, origin top-left, y down, in spec units",
+  "layout": "counter",
+  "theme": "midnight",
+  "colors": {
+    "background": "#000010",
+    "text": "#FFFFFF",
+    "accent": "#9289FE",
+    "qr_dark": "#000010",
+    "qr_light": "#FFFFFF"
+  },
+  "font": {
+    "family": "Inter",
+    "source": "bundled",
+    "faces": [
+      "Inter Bold",
+      "Inter Regular",
+      "Inter SemiBold"
+    ],
+    "outlined": true
+  },
+  "page": {
+    "media_pt": [
+      2745.0,
+      2574.0
+    ],
+    "trim_box_pt": [
+      0.0,
+      0.0,
+      2745.0,
+      2574.0
+    ],
+    "bleed": 0.0
+  },
+  "elements": [
+    {
+      "id": "background",
+      "kind": "background",
+      "bbox": [
+        -0.0,
+        -0.0,
+        38.125,
+        35.75
+      ],
+      "color": "#000010"
+    },
+    {
+      "id": "logo",
+      "kind": "logo",
+      "bbox": [
+        8.5736,
+        9.7397,
+        20.9777,
+        4.6995
+      ],
+      "file": "Runpod-logo-white-wordmark.svg",
+      "sha256": "2137999e0a0c574671de16b4707da1b1bcbc88b7b04c9dedddcc16953afdaede",
+      "colors": [
+        "#FFFFFF"
+      ],
+      "clear_space": 2.3497,
+      "background": "#000010"
+    },
+    {
+      "id": "counter_line",
+      "kind": "text",
+      "role": "counter_line",
+      "field": "line",
+      "text": "Fine-tune speech models on Runpod",
+      "bbox": [
+        8.4275,
+        16.7889,
+        21.2699,
+        5.046
+      ],
+      "cap_height": 1.7303,
+      "font": "Inter Bold",
+      "size_pt": 171.24,
+      "lines": 2,
+      "color": "#FFFFFF",
+      "background": "#000010",
+      "chrome": false
+    },
+    {
+      "id": "counter_url",
+      "kind": "text",
+      "role": "counter_url",
+      "field": "url",
+      "text": "runpod.io",
+      "bbox": [
+        14.6525,
+        24.1253,
+        8.8667,
+        1.8803
+      ],
+      "cap_height": 1.4157,
+      "font": "Inter SemiBold",
+      "size_pt": 140.1,
+      "lines": 1,
+      "color": "#FFFFFF",
+      "background": "#000010",
+      "chrome": true
+    }
+  ],
+  "proof": [],
+  "text": [
+    {
+      "location": "counter_line",
+      "element": "counter_line",
+      "text": "Fine-tune speech models on Runpod"
+    },
+    {
+      "location": "counter_url",
+      "element": "counter_url",
+      "text": "runpod.io"
+    }
+  ],
+  "warnings": [],
+  "build_version": "1.0.0",
+  "kind": "event-graphic",
+  "built_at": "2026-12-09T05:32:48Z",
+  "output": "transcribe2-counter.pdf",
+  "output_sha256": "842942229cb702a15406e2546dc298f115e63313b2b75b3dca25b7b9f14704d0"
+}

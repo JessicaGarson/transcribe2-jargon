@@ -1,0 +1,19 @@
+{
+  "name": "DevRel demo counter front (draft, Freeman counter preset)",
+  "piece": "counter",
+  "units": "in",
+  "finished": {
+    "width": 38.125,
+    "height": 35.75
+  },
+  "bleed": 0,
+  "safe_inset": 1,
+  "min_dpi": 100,
+  "keepouts": [],
+  "source": "BRA-103 (Freeman, WeAreDevelopers NA)",
+  "vendor": "Freeman",
+  "color_mode": "CMYK preferred",
+  "file_format": "PDF",
+  "notes": "DevRel demo table piece for the Transcribe 2 jargon fine-tune demo. No show or vendor yet: dimensions are the Freeman counter preset (BRA-103) and are NOT confirmed. Confirm against the real vendor template and set confirmed_against before printing.",
+  "confirmed_against": null
+}
