@@ -9,7 +9,7 @@ This project fully fine-tunes [`CohereLabs/cohere-transcribe-2.0-nano`](https://
 | `jargon.py` | The vocabulary, with written labels and how each term is spoken. It also holds the sentence templates, the train/test split of voices and templates, and the scoring helpers. |
 | `make_replay.py` | Streams real LibriSpeech train-clean-100 clips and labels them with the base model (self-distillation replay). `MAX_SEC` and `REPLAY_NAME` env vars build the short-clip set. |
 | `make_data.py` | Synthesizes training and test speech with Kokoro TTS (`hexgrad/Kokoro-82M`). Train: 1,500 clips from 32 templates and 12 voices, half of them with added noise. Test: 120 clips from 8 templates and 3 voices that training never sees. |
-| `train.py` | Full fine-tune, no LoRA. It follows the transformers `cohere_asr_v2` training recipe (transcript in the assistant turn, `output_labels=True`). Settings: AdamW, lr 1e-5, 2 epochs, effective batch size 8, bf16 autocast. |
+| `train.py` | Full fine-tune, no LoRA. It follows the transformers `cohere_asr_v2` training recipe (transcript in the assistant turn, `output_labels=True`). Defaults: AdamW, lr 1e-5, 2 epochs, effective batch size 8, bf16 autocast (v3 used `EPOCHS=1 LR=5e-6`). Mixes in every `replay*.jsonl`. |
 | `evaluate.py` | Compares base and fine-tuned models on term accuracy and WER for the held-out jargon set. It also checks WER on LibriSpeech to confirm general English didn't get worse. |
 | `asr.py` | A small inference wrapper. |
 | `app.py` | Gradio demo on port 7860: microphone or upload, both models side by side, jargon highlighted. |
