@@ -3,6 +3,7 @@
 Uses the transformers training recipe for cohere_asr_v2: transcript goes in the
 assistant turn, processor(output_labels=True) builds labels, model returns .loss.
 """
+import glob
 import json
 import math
 import os
@@ -25,6 +26,10 @@ model = AutoModelForSpeechSeq2Seq.from_pretrained(BASE, dtype=torch.float32, use
 model.train()
 
 rows = [json.loads(l) for l in open(f"{DATA}/train.jsonl")]
+for path in sorted(glob.glob(f"{DATA}/replay*.jsonl")):  # real-speech replay sets from make_replay.py
+    replay = [json.loads(l) for l in open(path)]
+    print(f"mixing in {len(replay)} replay clips from {os.path.basename(path)}", flush=True)
+    rows += replay
 steps = math.ceil(len(rows) * EPOCHS / ACCUM)
 opt = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=0.01)
 sched = get_cosine_schedule_with_warmup(opt, int(0.1 * steps), steps)
