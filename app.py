@@ -1,4 +1,4 @@
-"""Gradio demo: base vs jargon-fine-tuned Cohere Transcribe 2 Nano, side by side."""
+"""Gradio demo: same audio, two models. Which one spells the GPU jargon right?"""
 import html
 import json
 import os
@@ -18,114 +18,112 @@ base, ft = ASR(BASE), ASR(FINETUNED)
 ev = json.load(open(f"{DATA}/eval.json"))
 m = ev["metrics"]
 
-GOOD, BAD, NEUTRAL = "#16a34a", "#dc2626", "#7c3aed"
+GREEN, RED, PURPLE = "#16a34a", "#dc2626", "#7c3aed"
 TERM_RE = re.compile("|".join(re.escape(t) for t in ALL_TERMS), re.IGNORECASE)
 
-# Examples: held-out clips where the fine-tune fixes at least one term, one per template.
+# Three held-out clips where the gap is biggest, one per sentence pattern, shortest first.
 picked, seen = [], set()
-for s in sorted(ev["samples"], key=lambda s: terms_hit(s["terms"], s["base"]) - terms_hit(s["terms"], s["finetuned"])):
-    pattern = " ".join(s["text"].split()[:3])  # one example per sentence template
-    if terms_hit(s["terms"], s["finetuned"]) > terms_hit(s["terms"], s["base"]) and pattern not in seen:
+for s in sorted(ev["samples"], key=lambda s: (terms_hit(s["terms"], s["base"]) - terms_hit(s["terms"], s["finetuned"]),
+                                              len(s["text"]))):
+    pattern = " ".join(s["text"].split()[:2])
+    if terms_hit(s["terms"], s["finetuned"]) == len(s["terms"]) and terms_hit(s["terms"], s["base"]) < len(s["terms"]) \
+            and pattern not in seen:
         picked.append(s); seen.add(pattern)
-    if len(picked) == 6:
+    if len(picked) == 3:
         break
-EXAMPLES = {s["text"]: s for s in picked}
 
 
-def mark(text, color):
-    return (f"<span style='background:{color}22;color:{color};font-weight:600;"
-            f"padding:0 4px;border-radius:4px'>{html.escape(text)}</span>")
+def card(title, subtitle, text, terms=None):
+    """One big transcript card. Correct jargon in green; score line at the bottom."""
+    if not text.strip():
+        body = "<em style='opacity:.6'>(no transcript)</em>"
+    else:
+        out, last = [], 0
+        for mt in TERM_RE.finditer(text):
+            out.append(html.escape(text[last:mt.start()]))
+            ok = terms is None or terms_hit(terms, mt.group())
+            c = PURPLE if terms is None else (GREEN if ok else "inherit")
+            out.append(f"<b style='color:{c}'>{html.escape(mt.group())}</b>")
+            last = mt.end()
+        out.append(html.escape(text[last:]))
+        body = "".join(out)
+    score = ""
+    if terms:
+        n = terms_hit(terms, text)
+        c = GREEN if n == len(terms) else RED
+        mark = "✓" if n == len(terms) else "✗"
+        score = (f"<div style='margin-top:18px;font-size:22px;font-weight:700;color:{c}'>"
+                 f"{mark} {n} of {len(terms)} terms right</div>")
+    return (f"<div style='border:2px solid #e5e7eb;border-radius:16px;padding:22px;min-height:190px'>"
+            f"<div style='font-size:18px;font-weight:700'>{title}</div>"
+            f"<div style='font-size:14px;opacity:.6;margin-bottom:14px'>{subtitle}</div>"
+            f"<div style='font-size:24px;line-height:1.5'>{body}</div>{score}</div>")
 
 
-def render(hyp, ref_terms=None):
-    """Transcript with jargon highlighted. With reference terms: green = right, red = missed."""
-    if not hyp.strip():
-        return "<div style='opacity:.6;font-size:1.2em'><em>(empty transcript)</em></div>"
-    out, last = [], 0
-    for mt in TERM_RE.finditer(hyp):
-        out.append(html.escape(hyp[last:mt.start()]))
-        color = NEUTRAL if ref_terms is None else (GOOD if terms_hit(ref_terms, mt.group()) else NEUTRAL)
-        out.append(mark(mt.group(), color))
-        last = mt.end()
-    out.append(html.escape(hyp[last:]))
-    body = f"<div style='font-size:1.3em;line-height:1.7'>{''.join(out)}</div>"
-    if ref_terms:
-        hit = [t for t in ref_terms if terms_hit([t], hyp)]
-        miss = [t for t in ref_terms if t not in hit]
-        score = f"<b>{len(hit)} of {len(ref_terms)}</b> jargon terms spelled right"
-        if miss:
-            score += " · missed: " + ", ".join(mark(t, BAD) for t in miss)
-        body += f"<div style='margin-top:.6em;font-size:1.05em'>{score}</div>"
-    return body
+BEFORE = ("Before", "Cohere Transcribe 2 Nano, as released")
+AFTER = ("After", "Same model, fine-tuned on Runpod")
+EMPTY = card(*BEFORE, ""), card(*AFTER, "")
 
 
-def to_16k(audio):
+def show(i):
+    s = picked[i]
+    said = (f"<div style='font-size:20px;margin:8px 0'>They said: "
+            f"<b>“{html.escape(s['text'])}”</b></div>")
+    return (s["audio"], said,
+            card(*BEFORE, base(s["audio"]), s["terms"]),
+            card(*AFTER, ft(s["audio"]), s["terms"]))
+
+
+def from_mic(audio):
+    if audio is None:
+        return "<div style='font-size:20px'>Record something first.</div>", *EMPTY
     sr, wav = audio
     wav = torch.as_tensor(wav).float()
-    if wav.abs().max() > 1.0:
-        wav = wav / 32768.0
-    if wav.ndim == 2:
-        wav = wav.mean(-1)
-    return AF.resample(wav, sr, 16000).numpy() if sr != 16000 else wav.numpy()
+    wav = wav / 32768.0 if wav.abs().max() > 1.0 else wav
+    wav = wav.mean(-1) if wav.ndim == 2 else wav
+    a = AF.resample(wav, sr, 16000).numpy() if sr != 16000 else wav.numpy()
+    return ("<div style='font-size:20px;margin:8px 0'>Your recording. Jargon each model wrote is in purple.</div>",
+            card(*BEFORE, base(a)), card(*AFTER, ft(a)))
 
 
-def run_example(sentence):
-    s = EXAMPLES[sentence]
-    said = f"<div style='font-size:1.3em'>“{html.escape(s['text'])}”</div>"
-    return s["audio"], said, render(base(s["audio"]), s["terms"]), render(ft(s["audio"]), s["terms"])
+CSS = ".pick button {font-size:17px !important; min-height:64px !important; white-space:normal !important}"
 
+with gr.Blocks(title="Same audio. Two models.") as demo:
+    gr.HTML(
+        "<div style='text-align:center;margin:10px 0 4px'>"
+        "<div style='font-size:40px;font-weight:800'>Same audio. Two models.</div>"
+        "<div style='font-size:20px;opacity:.8;margin-top:6px'>Which one spells the GPU jargon right?</div>"
+        f"<div style='font-size:20px;margin-top:14px'>Jargon spelled right: "
+        f"<b>{m['base']['term_accuracy']:.0%}</b> → <b style='color:{GREEN}'>{m['finetuned']['term_accuracy']:.0%}</b>"
+        " after a 12-minute fine-tune on one GPU</div></div>")
 
-def run_mic(audio):
-    if audio is None:
-        return "<em>Record something first.</em>", "", ""
-    a = to_16k(audio)
-    return "<em>Your recording. Jargon the models recognized is highlighted.</em>", render(base(a)), render(ft(a))
-
-
-def stat(label, before, after, good=True):
-    color = GOOD if good else "#b45309"
-    return (f"<div style='flex:1;padding:14px 18px;border:1px solid #e5e7eb;border-radius:12px'>"
-            f"<div style='font-size:.95em;opacity:.75'>{label}</div>"
-            f"<div style='font-size:1.9em;font-weight:700'>{before} → <span style='color:{color}'>{after}</span></div></div>")
-
-
-STATS = ("<div style='display:flex;gap:12px;flex-wrap:wrap'>"
-         + stat("Jargon terms spelled right", f"{m['base']['term_accuracy']:.0%}", f"{m['finetuned']['term_accuracy']:.1%}")
-         + stat("Word errors on jargon sentences", f"{m['base']['jargon_wer']:.1%}", f"{m['finetuned']['jargon_wer']:.1%}")
-         + stat("Word errors on everyday speech (trade-off)", f"{m['base']['librispeech_wer']:.1%}",
-                f"{m['finetuned']['librispeech_wer']:.1%}", good=False)
-         + "</div><div style='opacity:.65;margin-top:6px;font-size:.9em'>Measured on held-out test clips: "
-           "120 synthetic jargon sentences with voices and wording never seen in training, plus 73 real LibriSpeech clips.</div>")
-
-with gr.Blocks(title="Teaching a speech model GPU jargon") as demo:
-    gr.Markdown(
-        "# Teaching a speech model GPU jargon\n"
-        "**Cohere Transcribe 2 Nano** (450M parameters) usually writes *Run Pod*, *flash attention* and *Llama CPP*. "
-        "We fine-tuned it on one A40 on Runpod so it writes **Runpod**, **FlashAttention** and **llama.cpp**. "
-        "Below, the same audio goes through both models.")
-    gr.HTML(STATS)
-
-    with gr.Tabs():
-        with gr.Tab("1 · Pick an example"):
-            choice = gr.Radio(list(EXAMPLES), label="Choose a sentence to hear and transcribe", value=None)
-            clip = gr.Audio(label="Audio (synthetic voice the model never trained on)", interactive=False)
-        with gr.Tab("2 · Try your own voice"):
-            gr.Markdown("Record **4 seconds or more**, e.g. *“We fine-tuned Qwen with QLoRA on a single H100, "
-                        "then served it with vLLM on Runpod.”* Very short phrases can come back empty from the fine-tuned model.")
-            mic = gr.Audio(sources=["microphone", "upload"], type="numpy", label="Your recording")
-            go = gr.Button("Transcribe with both models", variant="primary")
-
+    gr.Markdown("### Pick a sentence")
+    with gr.Row(elem_classes="pick"):
+        buttons = [gr.Button(s["text"]) for s in picked]
     said = gr.HTML()
+    clip = gr.Audio(show_label=False, interactive=False, autoplay=True)
     with gr.Row(equal_height=True):
-        with gr.Column():
-            gr.Markdown("### Before: base model")
-            out_base = gr.HTML()
-        with gr.Column():
-            gr.Markdown("### After: fine-tuned on Runpod")
-            out_ft = gr.HTML()
+        out_before = gr.HTML(EMPTY[0])
+        out_after = gr.HTML(EMPTY[1])
 
-    choice.change(run_example, choice, [clip, said, out_base, out_ft])
-    go.click(run_mic, mic, [said, out_base, out_ft])
+    with gr.Accordion("🎤 Try your own voice", open=False):
+        gr.Markdown("Say a sentence with GPU or ML jargon, at least 4 seconds long. Example: "
+                    "*“We fine-tuned Qwen with QLoRA on an H100 and served it with vLLM on Runpod.”*")
+        mic = gr.Audio(sources=["microphone"], type="numpy", show_label=False)
+        go = gr.Button("Transcribe", variant="primary")
 
-demo.launch(server_name="0.0.0.0", server_port=7860, allowed_paths=[DATA],
+    with gr.Accordion("How this was measured", open=False):
+        gr.Markdown(
+            f"- **Test set:** 120 held-out clips whose voices and sentences never appeared in training (synthetic TTS speech).\n"
+            f"- **Word error rate on jargon sentences:** {m['base']['jargon_wer']:.1%} → {m['finetuned']['jargon_wer']:.1%}.\n"
+            f"- **Trade-off on everyday speech** (73 real LibriSpeech clips): {m['base']['librispeech_wer']:.1%} → "
+            f"{m['finetuned']['librispeech_wer']:.1%}. Very short phrases (under ~4 s) sometimes come back empty.\n"
+            "- **Training:** full fine-tune of the 450M-parameter Nano model on one A40, "
+            "with real speech mixed in so it keeps working on everyday audio.")
+
+    for i, b in enumerate(buttons):
+        b.click(lambda i=i: show(i), None, [clip, said, out_before, out_after])
+    go.click(from_mic, mic, [said, out_before, out_after])
+
+demo.launch(server_name="0.0.0.0", server_port=7860, allowed_paths=[DATA], css=CSS,
             theme=gr.themes.Soft(primary_hue="violet"))
